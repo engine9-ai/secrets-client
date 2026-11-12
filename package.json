@@ -1,0 +1,35 @@
+{
+  "name": "@engine9/secrets-client",
+  "version": "0.1.0",
+  "description": "Node client for the secrets.engine9.ai /v1 API: secrets, a shared cache with a refresh lease, and fill-in requests. No dependencies.",
+  "main": "./index.cjs",
+  "exports": {
+    ".": {
+      "import": "./index.mjs",
+      "require": "./index.cjs"
+    }
+  },
+  "files": [
+    "index.cjs",
+    "index.mjs",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "author": "engine9",
+  "publishConfig": {
+    "access": "public"
+  },
+  "homepage": "https://secrets.engine9.ai/docs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/engine9-ai/secrets-client.git"
+  }
+}
