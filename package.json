@@ -1,6 +1,6 @@
 {
   "name": "@engine9/secrets-client",
-  "version": "0.1.1",
+  "version": "1.1.1",
   "description": "Node client for the secrets.engine9.ai /v1 API: secrets, a shared cache with a refresh lease, and fill-in requests. No dependencies.",
   "main": "./index.cjs",
   "exports": {
