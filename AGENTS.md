@@ -23,7 +23,7 @@ contract; `secrets/test/v1-contract.test.js` checks the parts this client relies
 - Revealed values stay in memory only, for `revealCacheMs`. Every write to a secret forgets its cached reveal.
 - `set` defaults to `merge: true, loose: true`. People's forms are strict on the service; this client is for
   programs.
-- Authentication is a vault key (`Authorization: Bearer e9sec_…`). This client does not issue or refresh
+- Authentication is a vault key (`Authorization: Bearer e9key_…`). This client does not issue or refresh
   credentials and does not do OAuth.
 - Vocabulary as in secrets: User, Domain, Agent, Connection, Agent Credential, Resource. Never "Account" for a
   person.

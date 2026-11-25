@@ -12,11 +12,11 @@ do no more than its maker's role allows. See [Applications](https://secrets.engi
 ```js
 const { SecretsClient, secretName } = require('@engine9/secrets-client');
 
-// E9SECRETS_URL (default https://secrets.engine9.ai), E9SECRETS_KEY (e9sec_…), E9SECRETS_VAULT
+// E9SECRETS_URL (default https://secrets.engine9.ai), E9SECRETS_KEY (e9key_…), E9SECRETS_VAULT
 const secrets = new SecretsClient();
 const name = secretName({ account_id: 'acme', bot_id: 'google_1a' }); // acme.google_1a
 
-await secrets.set(name, { refresh_token: 'r' }, { definition_source: 'https://…/GoogleBot.json' });
+await secrets.set(name, { refresh_token: 'r' }, { definition_source: 'https://market.engine9.ai/definitions/@frakture-com/channelbots/GoogleBot.json' });
 const auth = await secrets.reveal(name); // null when there is none; cached in memory for 60 s
 
 // Share a short-lived access token across workers; only one refreshes at a time.

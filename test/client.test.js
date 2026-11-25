@@ -121,7 +121,7 @@ test('errors carry status and code, never a value; a missing key fails before an
   const before = server.calls();
   await assert.rejects(() => new SecretsClient({ env: {}, vault: 'v', fetch: server.fetch }).reveal('a.b'), { code: 'not_configured' });
   assert.equal(server.calls(), before);
-  const wrongKey = new SecretsClient({ url: 'https://secrets.example', key: 'e9sec_wrong', vault: server.vault, fetch: server.fetch, env: {} });
+  const wrongKey = new SecretsClient({ url: 'https://secrets.example', key: 'e9key_' + '1'.repeat(40), vault: server.vault, fetch: server.fetch, env: {} });
   await assert.rejects(() => wrongKey.list(), { status: 401, code: 'unauthorized' });
   const down = new SecretsClient({ key: 'k', vault: 'v', env: {}, fetch: async () => { throw new Error('ECONNREFUSED'); } });
   await assert.rejects(() => down.list(), { code: 'unavailable' });

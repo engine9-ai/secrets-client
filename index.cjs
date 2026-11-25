@@ -1,7 +1,7 @@
 'use strict';
 /**
  * @engine9/secrets-client: the secrets.engine9.ai /v1 API for Node 18+ (global fetch), no dependencies.
- * Authenticates with a vault key (e9sec_…). See https://secrets.engine9.ai/docs#applications.
+ * Authenticates with a vault key (e9key_…). See https://secrets.engine9.ai/docs#applications.
  *
  * Revealed values are kept in memory only, for `revealCacheMs` (default 60 s), and never logged. Errors carry the
  * status and code the service returned, never a value.

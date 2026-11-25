@@ -5,7 +5,7 @@
  */
 const crypto = require('node:crypto');
 
-function fakeSecrets({ key = 'e9sec_test', vault = 'test-vault' } = {}) {
+function fakeSecrets({ key = 'e9key_' + '0'.repeat(40), vault = 'test-vault' } = {}) {
   const secrets = new Map(); // name -> { value, version, definition_source }
   const cache = new Map(); // name -> { value, expires_at, lease_token, lease_until }
   let calls = 0;
