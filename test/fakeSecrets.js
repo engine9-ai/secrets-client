@@ -13,10 +13,14 @@ function fakeSecrets({ key = 'e9key_' + '0'.repeat(40), vault = 'test-vault' } =
   const reply = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
   const missing = () => reply(404, { error: 'not_found', message: 'No such secret' });
 
-  function write(name, { value, merge = true, loose = true, definition_source }) {
+  function write(name, { value, merge = true, loose = true, definition_source, update_definition }) {
     if (!/^[a-z0-9][a-z0-9._-]{0,99}$/.test(name)) return { status: 400, body: { error: 'invalid_input', message: 'Invalid secret name' } };
     const current = secrets.get(name);
     if (!current && !definition_source) return { status: 400, body: { error: 'invalid_input', message: 'definition_source is required to create a secret' } };
+    // An existing secret keeps its definition: a different one needs update_definition: true.
+    if (current && definition_source && definition_source !== current.definition_source && update_definition !== true) {
+      return { status: 409, body: { error: 'definition_mismatch', message: `${name} was saved with a different definition (${current.definition_source}). It keeps that one; to change it, send update_definition: true.` } };
+    }
     const next = merge && current ? { ...current.value } : {};
     for (const [k, v] of Object.entries(value || {})) {
       if (v === null && loose) delete next[k];
@@ -54,7 +58,7 @@ function fakeSecrets({ key = 'e9key_' + '0'.repeat(40), vault = 'test-vault' } =
       return reply(r.status, r.body);
     }
     if (!secret) return missing();
-    if (rest === '' && method === 'GET') return reply(200, { name, version: secret.version, secret_fields_set: Object.keys(secret.value).sort() });
+    if (rest === '' && method === 'GET') return reply(200, { name, version: secret.version, definition_source: secret.definition_source, secret_fields_set: Object.keys(secret.value).sort() });
     if (rest === '' && method === 'DELETE') {
       secrets.delete(name);
       cache.delete(name);

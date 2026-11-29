@@ -36,12 +36,12 @@ are secret), and `null` removes a field.
 | --- | --- |
 | `describe(name)` | Non-secret fields, `secret_fields_set`, `version`, `definition`; `null` if missing |
 | `reveal(name, { fields?, fresh? })` | The value; `null` if missing |
-| `set(name, value, { definition_source?, merge?, loose?, expected_version? })` | |
+| `set(name, value, { definition_source?, update_definition?, merge?, loose?, expected_version? })` | `definition_source` only when creating; then the secret keeps its saved definition (409 `definition_mismatch` for a different one) unless `update_definition: true` |
 | `remove(name)`, `list()`, `batch(items)` | |
 | `cacheGet`, `cachePut(name, value, ttl_seconds, { lease_token? })`, `cacheClear` | Short-lived shared values |
 | `lease(name, ttl)`, `releaseLease(name, token)`, `withLease(name, fn)` | One refresher at a time |
-| `request(name, { definition_source, fill_scope?, return_url?, callback_url?, message? })` | A link for a person |
-| `refreshDefinition(source)` | Fetch an unpinned definition URL again |
+| `request(name, { definition_source, update_definition?, fill_scope?, return_url?, callback_url?, message? })` | A link for a person |
+| `refreshDefinition(source)` | Check a definition URL for a newer copy (offered by the service, never applied) |
 | `verifyCallback({ secret, timestamp, signature, body })` | Check a request callback |
 
 Never log what `reveal` or `cacheGet` return.

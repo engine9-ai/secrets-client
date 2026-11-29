@@ -54,6 +54,23 @@ test('set, reveal (cached in memory), describe, remove', async () => {
   assert.deepEqual(await client.remove(name), { deleted: false });
 });
 
+test('a secret keeps its definition; update_definition changes it', async () => {
+  const { client } = setup();
+  await client.set('acme.huntr_1', { api_key: 'k1' }, { definition_source: 'builtin:api-key' });
+  await client.set('acme.huntr_1', { api_key: 'k2' }, { definition_source: 'builtin:api-key' });
+  await assert.rejects(() => client.set('acme.huntr_1', { api_key: 'k3' }, { definition_source: 'builtin:login' }), { status: 409, code: 'definition_mismatch' });
+  await client.set('acme.huntr_1', { api_key: 'k3' }, { definition_source: 'builtin:login', update_definition: true });
+  assert.equal((await client.describe('acme.huntr_1')).definition_source, 'builtin:login');
+  const sent = [];
+  const spy = new SecretsClient({ url: 'https://secrets.example', key: 'e9key_' + '0'.repeat(40), vault: 'v', env: {}, fetch: async (url, init) => (sent.push(JSON.parse(init.body)), new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } })) });
+  await spy.set('x', {}, { update_definition: true });
+  await spy.set('y', {});
+  await spy.request('z', { definition_source: 'builtin:login', update_definition: true });
+  assert.equal(sent[0].update_definition, true);
+  assert.equal('update_definition' in sent[1], false);
+  assert.equal(sent[2].update_definition, true);
+});
+
 test('a revealed value handed out is a copy', async () => {
   const { client } = setup();
   await client.set('acme.x', { a: 1 }, { definition_source: 'builtin:api-key' });

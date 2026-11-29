@@ -149,12 +149,15 @@ class SecretsClient {
 
   /**
    * Write a value. Defaults suit programs: merge with what is there, loose (undeclared fields kept, null removes).
-   * `definition_source` is needed only when the secret is created.
+   * `definition_source` is needed only when the secret is created. After that the secret keeps the definition it
+   * was saved with (naming the same source again changes nothing); `update_definition: true` changes it, to the
+   * `definition_source` given or, with none, to the newest copy at its source.
    */
-  async set(name, value, { definition_source, merge = true, loose = true, expected_version, description } = {}) {
+  async set(name, value, { definition_source, update_definition, merge = true, loose = true, expected_version, description } = {}) {
     this.forget(name);
     const body = { value, merge, loose };
     if (definition_source) body.definition_source = definition_source;
+    if (update_definition) body.update_definition = true;
     if (expected_version != null) body.expected_version = expected_version;
     if (description != null) body.description = description;
     return this.call('PUT', this.path(name), body);
@@ -170,17 +173,18 @@ class SecretsClient {
     }
   }
 
-  /** Up to 100 writes; each item is { name, value, definition_source?, merge?, loose?, expected_version? }. */
+  /** Up to 100 writes; each item is { name, value, definition_source?, update_definition?, merge?, loose?, expected_version? }. */
   async batch(items) {
     for (const i of items) this.forget(i.name);
     return (await this.call('POST', this.vaultPath('/batch'), { items })).results;
   }
 
   /** Ask a person to fill in a secret. Returns { url, expires_at, callback_secret? }. */
-  async request(name, { definition_source, definition, message, description, fill_scope, return_url, callback_url } = {}) {
-    return this.call('POST', this.vaultPath('/requests'), { name, definition_source, definition, message, description, fill_scope, return_url, callback_url });
+  async request(name, { definition_source, definition, update_definition, message, description, fill_scope, return_url, callback_url } = {}) {
+    return this.call('POST', this.vaultPath('/requests'), { name, definition_source, definition, ...(update_definition ? { update_definition: true } : {}), message, description, fill_scope, return_url, callback_url });
   }
 
+  /** Check an https definition for a newer copy. The service records it and offers it; no secret changes. */
   async refreshDefinition(source) {
     return this.call('POST', '/v1/definitions/refresh', { source });
   }
